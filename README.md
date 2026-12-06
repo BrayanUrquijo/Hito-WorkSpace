@@ -21,3 +21,11 @@ Se agregan las pantallas de registro e inicio de sesion, con sus estilos y scrip
 - `registro/index.html` y `assets/js/registro.js`: formulario de registro.
 - `iniciar-sesion/index.html` y `assets/js/iniciar-sesion.js`: formulario de acceso.
 - `assets/css/registro.css` y `assets/css/iniciar-sesion.css`: estilos correspondientes.
+
+## Panel de proyectos
+
+El panel incorpora la vista de proyectos, tareas y avances. La interfaz queda organizada en paginas HTML con recursos CSS y JavaScript separados.
+
+- `panel/index.html`: estructura del panel.
+- `assets/css/panel.css`: estilos del panel.
+- `assets/js/panel.js`: interacciones de la vista.
