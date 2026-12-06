@@ -50,3 +50,7 @@ Esta estructura permite ubicar cada responsabilidad mientras se desarrolla el se
 ## Dominio
 
 Se definen las entidades y reglas de negocio para usuarios, proyectos, tareas y avances. `EstadoTarea.java` concentra los estados validos; las excepciones del dominio representan errores de reglas, autorizacion, almacenamiento y busqueda.
+
+## Persistencia
+
+`RepositorioJDBC.java` crea el esquema y realiza operaciones JDBC sobre H2. La aplicacion usa una base local en archivos, configurable mediante `DB_URL`; por defecto los datos se guardan bajo `data/hito-workspace`.
