@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión — Hito-WorkSpace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../assets/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link href="../assets/css/iniciar-sesion.css" rel="stylesheet">
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body transition-colors duration-surface-enter">
+  <div class="relative min-h-[1024px] overflow-x-hidden flex flex-col justify-between bg-light-surface dark:bg-dark-surface transition-colors duration-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Capas ambientales en neutros cálidos y grises suaves (sin tonos azules) -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-light-surface-dim/70 dark:bg-dark-surface-container-highest/50 blur-3xl"></div>
+      <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-light-surface-container-high/80 dark:bg-dark-surface-container-high/50 blur-3xl"></div>
+      <div class="absolute -bottom-24 left-1/3 w-96 h-96 rounded-full bg-light-surface-dim/60 dark:bg-dark-surface-bright/40 blur-3xl"></div>
+    </div>
+
+    <!-- Barra superior minimalista -->
+    <header class="relative z-10 w-full max-w-5xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md">
+      <a href="../index.html" class="flex items-center gap-gutter-sm rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-on-surface dark:focus-visible:outline-dark-on-surface">
+        <div class="w-9 h-9 rounded-md bg-light-inverse-surface dark:bg-dark-inverse-surface text-light-inverse-on-surface dark:text-dark-inverse-on-surface flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">task_alt</span>
+        </div>
+        <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
+          Hito-WorkSpace
+        </span>
+      </a>
+
+      <button id="boton-tema" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" aria-label="Cambiar entre modo claro y oscuro" class="shrink-0 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded bg-light-surface-container-lowest/80 dark:bg-dark-surface-container/75 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+        <span id="icono-tema" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+        <span id="texto-tema" data-design-text-token="label-lg">Modo oscuro</span>
+      </button>
+    </header>
+
+    <!-- Tarjeta central de Iniciar Sesión -->
+    <main class="relative z-10 flex-1 flex items-center justify-center px-gutter-md py-gutter-lg">
+      <section aria-labelledby="titulo-login" class="w-full max-w-md rounded-lg bg-light-surface-container-lowest/80 dark:bg-dark-surface-container/75 backdrop-blur-xl border border-light-outline-variant/80 dark:border-dark-outline-variant/60 p-gutter-xl shadow-lg flex flex-col gap-gutter-lg animar-aparecer-deslizar">
+        <header class="flex flex-col gap-1.5 text-center">
+          <h1 id="titulo-login" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
+            Iniciar sesión
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Ingresa tus credenciales para acceder a tus proyectos.
+          </p>
+        </header>
+
+        <div id="aviso-inicio-sesion-error" role="alert" class="hidden p-3.5 rounded bg-light-error-container/95 dark:bg-dark-error-container/90 text-light-on-error-container dark:text-dark-on-error-container border border-light-error dark:border-dark-error">
+          <p id="mensaje-inicio-sesion-error" data-design-text-token="body-md" class="font-body text-body-md"></p>
+        </div>
+
+        <div id="aviso-inicio-sesion-exito" role="status" class="hidden flex items-start gap-2.5 p-3.5 rounded bg-light-success-container/90 dark:bg-dark-success-container/85 text-light-on-success-container dark:text-dark-on-success-container border border-light-success dark:border-dark-success">
+          <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md">
+            Sesión iniciada correctamente. Redirigiendo a Mis proyectos...
+          </p>
+        </div>
+
+        <form id="formulario-inicio-sesion" class="flex flex-col gap-gutter-md" novalidate>
+          <!-- Correo electrónico -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5 w-full">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+              Correo electrónico
+            </span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3.5 pointer-events-none">mail</span>
+              <input id="correo-inicio-sesion" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" class="w-full rounded bg-light-surface-container-lowest/90 dark:bg-dark-surface-container-low/90 border border-light-outline-variant dark:border-dark-outline-variant pl-10 pr-3.5 py-2.5 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-on-surface dark:focus:border-dark-on-surface focus:ring-1 focus:ring-light-on-surface dark:focus:ring-dark-on-surface transition-colors duration-state-change">
+            </div>
+            <span id="error-correo-inicio-sesion" role="alert" data-design-text-token="label-sm" class="hidden font-label text-label-sm text-light-error dark:text-dark-error">
+              Escribe un correo electrónico válido.
+            </span>
+          </label>
+
+          <!-- Contraseña -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5 w-full">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+              Contraseña
+            </span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3.5 pointer-events-none">lock</span>
+              <input id="contrasena-inicio-sesion" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" class="w-full rounded bg-light-surface-container-lowest/90 dark:bg-dark-surface-container-low/90 border border-light-outline-variant dark:border-dark-outline-variant pl-10 pr-11 py-2.5 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-on-surface dark:focus:border-dark-on-surface focus:ring-1 focus:ring-light-on-surface dark:focus:ring-dark-on-surface transition-colors duration-state-change">
+              <button id="toggle-contrasena-inicio-sesion" type="button" aria-label="Mostrar u ocultar contraseña" class="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                <span id="icono-contrasena-inicio-sesion" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+            <span id="error-contrasena-inicio-sesion" role="alert" data-design-text-token="label-sm" class="hidden font-label text-label-sm text-light-error dark:text-dark-error">
+              Ingresa tu contraseña.
+            </span>
+          </label>
+
+          <button type="submit" data-component-id="button-primary-neutral" data-component-type="button" data-component-variant="primary" class="w-full mt-2 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-light-inverse-surface dark:bg-dark-inverse-surface text-light-inverse-on-surface dark:text-dark-inverse-on-surface font-label text-label-lg shadow-sm hover:opacity-90 active:scale-[0.99] transition-all duration-state-change">
+            <span data-design-text-token="label-lg">Iniciar sesión</span>
+          </button>
+        </form>
+
+        <footer class="pt-gutter-md border-t border-light-outline-variant/60 dark:border-dark-outline-variant/50 text-center">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            ¿Aún no tienes cuenta?
+            <a href="../registro/index.html" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface underline underline-offset-4 hover:opacity-80 transition-opacity duration-state-change">
+              Crear cuenta
+            </a>
+          </p>
+        </footer>
+      </section>
+    </main>
+
+    <!-- Pie discreto -->
+    <footer class="relative z-10 py-gutter-md text-center">
+      <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        Hito-WorkSpace · Acceso seguro
+      </p>
+    </footer>
+  </div>
+
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/iniciar-sesion.js"></script>
+
+
+</body></html>
