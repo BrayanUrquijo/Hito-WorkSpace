@@ -46,3 +46,7 @@ Se incorpora Maven y Java 21 para el servidor. La organizacion del backend se es
 - `Usuario.java`, `Proyecto.java`, `Tarea.java` y `Avance.java`: modelos del dominio.
 
 Esta estructura permite ubicar cada responsabilidad mientras se desarrolla el servidor.
+
+## Dominio
+
+Se definen las entidades y reglas de negocio para usuarios, proyectos, tareas y avances. `EstadoTarea.java` concentra los estados validos; las excepciones del dominio representan errores de reglas, autorizacion, almacenamiento y busqueda.
