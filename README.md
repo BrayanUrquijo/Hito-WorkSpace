@@ -29,3 +29,7 @@ El panel incorpora la vista de proyectos, tareas y avances. La interfaz queda or
 - `panel/index.html`: estructura del panel.
 - `assets/css/panel.css`: estilos del panel.
 - `assets/js/panel.js`: interacciones de la vista.
+
+## Interfaz integrada
+
+La interfaz incluye inicio, registro, inicio de sesion y panel. `assets/js/api.js` centraliza las solicitudes HTTP que conectaran las pantallas con el backend. Las paginas y recursos estaticos se agrupan bajo `src/main/resources/public/`.
