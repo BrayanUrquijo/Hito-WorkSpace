@@ -13,3 +13,11 @@ La interfaz comienza con la pagina de inicio y su base visual.
 - `src/main/resources/public/index.html`: contenido de la pagina.
 - `src/main/resources/public/assets/css/inicio.css`: estilos de la pagina.
 - `src/main/resources/public/assets/js/inicio.js`: interacciones iniciales.
+
+## Acceso de usuarios
+
+Se agregan las pantallas de registro e inicio de sesion, con sus estilos y scripts separados. En este punto los formularios forman parte de la interfaz; el servidor y la autenticacion se implementan despues.
+
+- `registro/index.html` y `assets/js/registro.js`: formulario de registro.
+- `iniciar-sesion/index.html` y `assets/js/iniciar-sesion.js`: formulario de acceso.
+- `assets/css/registro.css` y `assets/css/iniciar-sesion.css`: estilos correspondientes.
