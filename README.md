@@ -33,3 +33,16 @@ El panel incorpora la vista de proyectos, tareas y avances. La interfaz queda or
 ## Interfaz integrada
 
 La interfaz incluye inicio, registro, inicio de sesion y panel. `assets/js/api.js` centraliza las solicitudes HTTP que conectaran las pantallas con el backend. Las paginas y recursos estaticos se agrupan bajo `src/main/resources/public/`.
+
+## Base del backend
+
+Se incorpora Maven y Java 21 para el servidor. La organizacion del backend se establece alrededor de un punto de entrada, rutas web, servicios, modelos y persistencia:
+
+- `HitoWorkSpace.java`: inicio y conexion de los componentes.
+- `AplicacionWeb.java`: rutas HTTP y entrega de recursos estaticos.
+- `ServicioAutenticacion.java` y `ServicioSesiones.java`: identidad y sesiones.
+- `ServicioProyectos.java`: operaciones y reglas de proyectos.
+- `RepositorioJDBC.java`: persistencia relacional.
+- `Usuario.java`, `Proyecto.java`, `Tarea.java` y `Avance.java`: modelos del dominio.
+
+Esta estructura permite ubicar cada responsabilidad mientras se desarrolla el servidor.
