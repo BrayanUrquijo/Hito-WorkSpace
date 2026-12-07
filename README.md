@@ -54,3 +54,13 @@ Se definen las entidades y reglas de negocio para usuarios, proyectos, tareas y 
 ## Persistencia
 
 `RepositorioJDBC.java` crea el esquema y realiza operaciones JDBC sobre H2. La aplicacion usa una base local en archivos, configurable mediante `DB_URL`; por defecto los datos se guardan bajo `data/hito-workspace`.
+
+## Servicios y API
+
+`ServicioAutenticacion.java` gestiona registro y acceso, `ServicioSesiones.java` administra sesiones en memoria y `ServicioProyectos.java` aplica las reglas de proyectos, tareas y avances. `AplicacionWeb.java` conecta esos servicios con la API HTTP.
+
+Las rutas principales incluyen `/api/registro`, `/api/login`, `/api/sesion`, `/api/proyectos` y las operaciones de tareas, avances y finalizacion.
+
+## Pruebas
+
+Las pruebas cubren reglas del dominio en `src/test/java/ProyectoTest.java` y operaciones HTTP en `src/test/java/AplicacionIntegracionTest.java`. Ejecuta `mvn test` desde la carpeta del proyecto.
