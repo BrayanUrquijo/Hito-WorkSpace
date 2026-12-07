@@ -60,3 +60,7 @@ Se definen las entidades y reglas de negocio para usuarios, proyectos, tareas y 
 `ServicioAutenticacion.java` gestiona registro y acceso, `ServicioSesiones.java` administra sesiones en memoria y `ServicioProyectos.java` aplica las reglas de proyectos, tareas y avances. `AplicacionWeb.java` conecta esos servicios con la API HTTP.
 
 Las rutas principales incluyen `/api/registro`, `/api/login`, `/api/sesion`, `/api/proyectos` y las operaciones de tareas, avances y finalizacion.
+
+## Pruebas
+
+Las pruebas cubren reglas del dominio en `src/test/java/ProyectoTest.java` y operaciones HTTP en `src/test/java/AplicacionIntegracionTest.java`. Ejecuta `mvn test` desde la carpeta del proyecto.
