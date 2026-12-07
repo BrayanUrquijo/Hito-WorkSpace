@@ -64,3 +64,7 @@ Las rutas principales incluyen `/api/registro`, `/api/login`, `/api/sesion`, `/a
 ## Pruebas
 
 Las pruebas cubren reglas del dominio en `src/test/java/ProyectoTest.java` y operaciones HTTP en `src/test/java/AplicacionIntegracionTest.java`. Ejecuta `mvn test` desde la carpeta del proyecto.
+
+## Backend integrado
+
+El backend conecta la interfaz, las rutas HTTP, los servicios, las reglas del dominio y H2. Las contrasenas se protegen con BCrypt; las sesiones usan una cookie `HttpOnly` y vencen despues de ocho horas.
