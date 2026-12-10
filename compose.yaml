@@ -1,0 +1,19 @@
+services:
+  app:
+    container_name: hito-workspace
+    image: hito-workspace:1.0
+    build:
+      context: .
+    ports:
+      - "${PORT:-7070}:${PORT:-7070}"
+    environment:
+      PORT: "${PORT:-7070}"
+      DB_URL: "${DB_URL:-jdbc:h2:file:/app/data/hito-workspace;DB_CLOSE_ON_EXIT=FALSE}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+    volumes:
+      - datos_hito_workspace:/app/data
+    restart: unless-stopped
+
+volumes:
+  datos_hito_workspace:
+    name: datos_hito_workspace

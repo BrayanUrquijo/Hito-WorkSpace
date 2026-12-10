@@ -68,3 +68,7 @@ Las pruebas cubren reglas del dominio en `src/test/java/ProyectoTest.java` y ope
 ## Backend integrado
 
 El backend conecta la interfaz, las rutas HTTP, los servicios, las reglas del dominio y H2. Las contrasenas se protegen con BCrypt; las sesiones usan una cookie `HttpOnly` y vencen despues de ocho horas.
+
+## Ejecucion con contenedores
+
+`Dockerfile` construye la aplicacion y `compose.yaml` la ejecuta localmente en el puerto 7070, con almacenamiento persistente para H2. Usa `docker compose up -d --build` para construir e iniciar, y `docker compose down` para detener sin borrar la base.
