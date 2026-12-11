@@ -76,3 +76,7 @@ El backend conecta la interfaz, las rutas HTTP, los servicios, las reglas del do
 ## Configuracion local
 
 `.env.example` documenta valores de configuracion de ejemplo. Los archivos `.env` reales y los datos locales no deben compartirse ni agregarse al repositorio; `.gitignore` y `.dockerignore` ayudan a excluirlos.
+
+## Administracion de H2
+
+`scripts/gestionar_bd.py` permite abrir H2 Shell con el volumen usado por Docker Compose. Requiere Python 3 y Docker Desktop. En H2 Shell, termina las consultas con `;` y escribe `exit` para salir.
