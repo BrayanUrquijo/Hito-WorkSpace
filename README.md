@@ -72,3 +72,7 @@ El backend conecta la interfaz, las rutas HTTP, los servicios, las reglas del do
 ## Ejecucion con contenedores
 
 `Dockerfile` construye la aplicacion y `compose.yaml` la ejecuta localmente en el puerto 7070, con almacenamiento persistente para H2. Usa `docker compose up -d --build` para construir e iniciar, y `docker compose down` para detener sin borrar la base.
+
+## Configuracion local
+
+`.env.example` documenta valores de configuracion de ejemplo. Los archivos `.env` reales y los datos locales no deben compartirse ni agregarse al repositorio; `.gitignore` y `.dockerignore` ayudan a excluirlos.
