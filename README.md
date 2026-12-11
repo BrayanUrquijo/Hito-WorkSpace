@@ -80,3 +80,11 @@ El backend conecta la interfaz, las rutas HTTP, los servicios, las reglas del do
 ## Administracion de H2
 
 `scripts/gestionar_bd.py` permite abrir H2 Shell con el volumen usado por Docker Compose. Requiere Python 3 y Docker Desktop. En H2 Shell, termina las consultas con `;` y escribe `exit` para salir.
+
+## Uso y API
+
+Para desarrollo local, ejecuta `mvn test` y `mvn exec:java`; la aplicacion se sirve en `http://localhost:7070/`. Con Docker Compose, crea `.env` desde `.env.example` y ejecuta `docker compose up -d --build`.
+
+La API ofrece autenticacion, consulta de sesion y operaciones de proyectos, tareas, avances y finalizacion. Los datos se almacenan localmente con H2. Neon y PostgreSQL aun no estan integrados.
+
+Las contrasenas se almacenan con BCrypt. Las sesiones viven en memoria y se invalidan al reiniciar el servidor. No incluyas credenciales, claves ni datos personales en archivos compartidos.
