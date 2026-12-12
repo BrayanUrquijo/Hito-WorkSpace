@@ -1,90 +1,184 @@
 # Hito-WorkSpace
 
-Aplicacion web para planificar proyectos, organizar tareas y registrar avances.
+Aplicacion web para planificar proyectos, organizar tareas y registrar avances
+hasta completar cada proyecto. Incluye una interfaz web, un backend Java y
+persistencia local con H2.
 
-## Proposito
+## Funcionalidades
 
-El proyecto ofrece una interfaz para presentar la aplicacion y organizar la experiencia de trabajo. La implementacion se completa progresivamente con autenticacion, gestion de proyectos, persistencia y ejecucion local.
+- Registro, inicio y cierre de sesion.
+- Proyectos asociados a la cuenta autenticada.
+- Creacion de tareas, fechas limite y cambios de estado.
+- Registro de avances y calculo del progreso de cada proyecto.
+- Finalizacion de proyectos cuando todas sus tareas estan completadas.
+- Los proyectos finalizados quedan en modo de solo lectura.
+- Interfaz web y API HTTP para gestionar proyectos.
 
-## Pagina de inicio
+## Tecnologias
 
-La interfaz comienza con la pagina de inicio y su base visual.
+- Java 21 y Maven.
+- Javalin para el servidor HTTP.
+- H2 para el almacenamiento local y BCrypt para proteger contrasenas.
+- HTML, CSS y JavaScript para la interfaz.
+- JUnit 5 para pruebas.
+- Docker Compose para ejecutar la aplicacion en un contenedor local.
 
-- `src/main/resources/public/index.html`: contenido de la pagina.
-- `src/main/resources/public/assets/css/inicio.css`: estilos de la pagina.
-- `src/main/resources/public/assets/js/inicio.js`: interacciones iniciales.
+## Requisitos
 
-## Acceso de usuarios
+Para ejecutar y probar el proyecto localmente:
 
-Se agregan las pantallas de registro e inicio de sesion, con sus estilos y scripts separados. En este punto los formularios forman parte de la interfaz; el servidor y la autenticacion se implementan despues.
+- JDK 21.
+- Maven 3.9 o posterior.
 
-- `registro/index.html` y `assets/js/registro.js`: formulario de registro.
-- `iniciar-sesion/index.html` y `assets/js/iniciar-sesion.js`: formulario de acceso.
-- `assets/css/registro.css` y `assets/css/iniciar-sesion.css`: estilos correspondientes.
+Para usar contenedores, instala Docker Desktop con Docker Compose habilitado.
+Python 3 y Docker Desktop son necesarios para administrar H2 con la herramienta
+incluida.
 
-## Panel de proyectos
+## Ejecucion local
 
-El panel incorpora la vista de proyectos, tareas y avances. La interfaz queda organizada en paginas HTML con recursos CSS y JavaScript separados.
+Desde la carpeta raiz del proyecto:
 
-- `panel/index.html`: estructura del panel.
-- `assets/css/panel.css`: estilos del panel.
-- `assets/js/panel.js`: interacciones de la vista.
+```powershell
+mvn test
+mvn exec:java
+```
 
-## Interfaz integrada
+La aplicacion queda disponible en <http://localhost:7070/>. Para descargar
+previamente las dependencias de Maven:
 
-La interfaz incluye inicio, registro, inicio de sesion y panel. `assets/js/api.js` centraliza las solicitudes HTTP que conectaran las pantallas con el backend. Las paginas y recursos estaticos se agrupan bajo `src/main/resources/public/`.
+```powershell
+mvn dependency:go-offline
+```
 
-## Base del backend
+Por defecto, H2 guarda sus archivos en `data/hito-workspace`; la base se crea al
+iniciar la aplicacion.
 
-Se incorpora Maven y Java 21 para el servidor. La organizacion del backend se establece alrededor de un punto de entrada, rutas web, servicios, modelos y persistencia:
+## Configuracion
 
-- `HitoWorkSpace.java`: inicio y conexion de los componentes.
-- `AplicacionWeb.java`: rutas HTTP y entrega de recursos estaticos.
-- `ServicioAutenticacion.java` y `ServicioSesiones.java`: identidad y sesiones.
-- `ServicioProyectos.java`: operaciones y reglas de proyectos.
-- `RepositorioJDBC.java`: persistencia relacional.
-- `Usuario.java`, `Proyecto.java`, `Tarea.java` y `Avance.java`: modelos del dominio.
+Estas variables de entorno son opcionales:
 
-Esta estructura permite ubicar cada responsabilidad mientras se desarrolla el servidor.
+| Variable | Valor predeterminado | Uso |
+|---|---|---|
+| `PORT` | `7070` | Puerto HTTP de la aplicacion |
+| `DB_URL` | `jdbc:h2:file:./data/hito-workspace;DB_CLOSE_ON_EXIT=FALSE` | URL JDBC de la base |
+| `COOKIE_SECURE` | `false` | Activa el atributo `Secure` de la cookie en HTTPS |
 
-## Dominio
+El backend actual utiliza H2. La integracion con Neon y PostgreSQL aun no esta
+implementada.
 
-Se definen las entidades y reglas de negocio para usuarios, proyectos, tareas y avances. `EstadoTarea.java` concentra los estados validos; las excepciones del dominio representan errores de reglas, autorizacion, almacenamiento y busqueda.
+## Ejecucion con Docker Compose
 
-## Persistencia
+Desde la carpeta que contiene `compose.yaml`:
 
-`RepositorioJDBC.java` crea el esquema y realiza operaciones JDBC sobre H2. La aplicacion usa una base local en archivos, configurable mediante `DB_URL`; por defecto los datos se guardan bajo `data/hito-workspace`.
+```powershell
+Copy-Item .env.example .env
+docker compose up -d --build
+```
 
-## Servicios y API
+Abre <http://localhost:7070/>. Compose construye la imagen localmente y conserva
+los datos en el volumen `datos_hito_workspace`. Para consultar los registros:
 
-`ServicioAutenticacion.java` gestiona registro y acceso, `ServicioSesiones.java` administra sesiones en memoria y `ServicioProyectos.java` aplica las reglas de proyectos, tareas y avances. `AplicacionWeb.java` conecta esos servicios con la API HTTP.
+```powershell
+docker compose logs -f app
+```
 
-Las rutas principales incluyen `/api/registro`, `/api/login`, `/api/sesion`, `/api/proyectos` y las operaciones de tareas, avances y finalizacion.
+Para detener la aplicacion sin borrar la base:
 
-## Pruebas
+```powershell
+docker compose down
+```
 
-Las pruebas cubren reglas del dominio en `src/test/java/ProyectoTest.java` y operaciones HTTP en `src/test/java/AplicacionIntegracionTest.java`. Ejecuta `mvn test` desde la carpeta del proyecto.
-
-## Backend integrado
-
-El backend conecta la interfaz, las rutas HTTP, los servicios, las reglas del dominio y H2. Las contrasenas se protegen con BCrypt; las sesiones usan una cookie `HttpOnly` y vencen despues de ocho horas.
-
-## Ejecucion con contenedores
-
-`Dockerfile` construye la aplicacion y `compose.yaml` la ejecuta localmente en el puerto 7070, con almacenamiento persistente para H2. Usa `docker compose up -d --build` para construir e iniciar, y `docker compose down` para detener sin borrar la base.
-
-## Configuracion local
-
-`.env.example` documenta valores de configuracion de ejemplo. Los archivos `.env` reales y los datos locales no deben compartirse ni agregarse al repositorio; `.gitignore` y `.dockerignore` ayudan a excluirlos.
+No uses `docker compose down -v` si quieres conservar los datos; la opcion `-v`
+elimina el volumen de la base.
 
 ## Administracion de H2
 
-`scripts/gestionar_bd.py` permite abrir H2 Shell con el volumen usado por Docker Compose. Requiere Python 3 y Docker Desktop. En H2 Shell, termina las consultas con `;` y escribe `exit` para salir.
+Con Docker Desktop abierto, ejecuta:
 
-## Uso y API
+```powershell
+python scripts\gestionar_bd.py
+```
 
-Para desarrollo local, ejecuta `mvn test` y `mvn exec:java`; la aplicacion se sirve en `http://localhost:7070/`. Con Docker Compose, crea `.env` desde `.env.example` y ejecuta `docker compose up -d --build`.
+La herramienta abre H2 Shell con el volumen de Compose y reinicia la aplicacion
+al salir si estaba activa. En H2 Shell, termina cada consulta SQL con `;` y
+escribe `exit` para salir.
 
-La API ofrece autenticacion, consulta de sesion y operaciones de proyectos, tareas, avances y finalizacion. Los datos se almacenan localmente con H2. Neon y PostgreSQL aun no estan integrados.
+## API
 
-Las contrasenas se almacenan con BCrypt. Las sesiones viven en memoria y se invalidan al reiniciar el servidor. No incluyas credenciales, claves ni datos personales en archivos compartidos.
+Las operaciones de escritura requieren una sesion autenticada, excepto el
+registro y el inicio de sesion.
+
+| Metodo | Ruta | Descripcion |
+|---|---|---|
+| `GET` | `/health` | Estado del servidor y almacenamiento |
+| `POST` | `/api/registro` | Crear una cuenta |
+| `POST` | `/api/login` | Iniciar sesion |
+| `POST` | `/api/logout` | Cerrar sesion |
+| `GET` | `/api/sesion` | Consultar la sesion actual |
+| `GET`, `POST` | `/api/proyectos` | Listar y crear proyectos |
+| `GET` | `/api/proyectos/{id}` | Consultar un proyecto propio |
+| `POST` | `/api/proyectos/{id}/tareas` | Agregar una tarea |
+| `PUT`, `DELETE` | `/api/proyectos/{id}/tareas/{tareaId}` | Actualizar o eliminar una tarea |
+| `POST` | `/api/proyectos/{id}/avances` | Registrar un avance |
+| `POST` | `/api/proyectos/{id}/finalizar` | Finalizar un proyecto |
+
+## Arquitectura y archivos
+
+El navegador usa la interfaz estatica servida por Javalin. Las rutas HTTP
+delegan las reglas de negocio a los servicios, y estos usan el repositorio JDBC
+para guardar y consultar informacion en H2.
+
+### Interfaz web
+
+Los recursos del navegador estan en `src/main/resources/public/`.
+
+| Archivo | Responsabilidad |
+|---|---|
+| `index.html` | Pagina de inicio |
+| `registro/index.html` | Formulario de registro |
+| `iniciar-sesion/index.html` | Formulario de acceso |
+| `panel/index.html` | Vista de proyectos, tareas y avances |
+| `assets/js/api.js` | Solicitudes HTTP y manejo de respuestas |
+| `assets/js/inicio.js` | Interacciones de la pagina de inicio |
+| `assets/js/registro.js` | Envio del formulario de registro |
+| `assets/js/iniciar-sesion.js` | Envio del formulario de acceso |
+| `assets/js/panel.js` | Lectura, filtros y acciones del panel |
+| `assets/css/` | Estilos de cada vista |
+
+### Backend
+
+Los archivos Java estan en `src/main/java/`.
+
+| Archivo | Responsabilidad |
+|---|---|
+| `HitoWorkSpace.java` | Inicio, configuracion y conexion de dependencias |
+| `AplicacionWeb.java` | Rutas HTTP, cookies, errores y recursos estaticos |
+| `ServicioAutenticacion.java` | Registro, acceso, validaciones y BCrypt |
+| `ServicioSesiones.java` | Creacion, consulta y expiracion de sesiones |
+| `ServicioProyectos.java` | Reglas de proyectos, tareas, avances y finalizacion |
+| `RepositorioJDBC.java` | Esquema H2 y operaciones JDBC |
+| `Usuario.java`, `Proyecto.java`, `Tarea.java`, `Avance.java` | Modelos del dominio |
+| `EstadoTarea.java` | Estados permitidos para las tareas |
+| `*Exception.java` | Errores de reglas, autorizacion, almacenamiento y busqueda |
+
+### Pruebas y configuracion
+
+| Archivo o carpeta | Responsabilidad |
+|---|---|
+| `src/test/java/ProyectoTest.java` | Pruebas de las reglas del dominio |
+| `src/test/java/AplicacionIntegracionTest.java` | Pruebas HTTP de integracion |
+| `pom.xml` | Java, dependencias, compilacion y pruebas |
+| `Dockerfile` | Construccion local de la imagen |
+| `compose.yaml` | Servicio, puerto, variables y volumen persistente |
+| `.env.example` | Plantilla segura de configuracion |
+| `scripts/gestionar_bd.py` | Administracion de H2 desde Docker |
+
+## Seguridad y datos
+
+- Las contrasenas se almacenan con BCrypt.
+- Las sesiones usan una cookie `HttpOnly`, vencen despues de ocho horas y se
+  guardan en memoria; se invalidan al reiniciar el servidor.
+- `.env.example` contiene valores de ejemplo. No agregues archivos `.env`
+  reales, claves, contrasenas ni datos personales al repositorio.
+- Neon y PostgreSQL no estan configurados en esta version.
+
