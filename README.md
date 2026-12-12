@@ -182,3 +182,105 @@ Los archivos Java estan en `src/main/java/`.
   reales, claves, contrasenas ni datos personales al repositorio.
 - Neon y PostgreSQL no estan configurados en esta version.
 
+## Integracion continua
+
+El flujo [.github/workflows/ci.yml](.github/workflows/ci.yml) se ejecuta ante
+push, Pull Request y ejecucion manual. Prepara Java 21, ejecuta
+`mvn --batch-mode --no-transfer-progress verify`, publica los resultados JUnit,
+construye la imagen Docker y arranca un contenedor temporal para comprobar
+`GET /health`.
+
+Una prueba, el paquete Maven o el contenedor deben pasar para que el flujo
+siga adelante. `dorny/test-reporter` publica los XML JUnit; el resumen tambien
+indica pruebas ejecutadas, fallos, errores y casos omitidos. Los informes quedan
+como artefactos aunque fallen las comprobaciones.
+
+El flujo publica dos artefactos identificables por SHA:
+
+| Artefacto | Contenido |
+|---|---|
+| `hito-workspace-<sha>` | JAR construido por Maven |
+| `imagen-docker-<sha>` | Imagen Docker exportada con `docker save` |
+
+Una ejecucion satisfactoria identifica el codigo mediante el nombre del
+artefacto y el SHA de Git. Para un artefacto recibido, verificar:
+
+```powershell
+git rev-parse HEAD
+docker load -i hito-workspace-<sha>.tar
+docker run --rm -p 7070:7070 hito-workspace:<sha>
+```
+
+## Entrega manual
+
+El flujo [.github/workflows/cd.yml](.github/workflows/cd.yml) es una puerta de
+entrega manual. Solicita una etiqueta de version y requiere una aprobacion del
+ambiente `entrega` si este ambiente se configura con revisores en GitHub.
+
+Solo empaqueta y publica una imagen cuando:
+
+1. Todas las pruebas Maven pasan.
+2. Docker puede construir la imagen.
+3. El contenedor inicia.
+4. `/health` responde correctamente.
+
+Actualmente no se publica a un proveedor externo: no se requieren pagos ni
+credenciales. La persona responsable descarga el artefacto `entrega-<version>-<sha>`
+y decide cuándo cargar o desplegar la imagen en el entorno acordado.
+
+## Riesgos y decisiones de arquitectura
+
+### Riesgos identificados
+
+1. **Almacenamiento no disponible:** una falla de H2 impediría operaciones de
+   usuarios y proyectos.
+2. **Divergencia entre backend y interfaz:** cambios incompatibles podrían
+   romper el recorrido principal aunque Java compile.
+
+### Riesgo prioritario y decision
+
+Se priorizó el almacenamiento. El proyecto separa las operaciones persistentes
+en `RepositorioJDBC` y expone `/health` para comprobar una consulta `SELECT 1`.
+Las pruebas de integración usan una base H2 en memoria y no dependen de archivos
+del usuario.
+
+**Beneficio:** permite detectar pérdida de disponibilidad sin conocer detalles
+internos y ayuda a investigar el contenedor.
+
+**Costo o limitación:** `/health` comprueba solo el almacenamiento configurado;
+no ofrece un despliegue distribuido ni garantiza la disponibilidad de servicios
+externos. H2 sigue siendo adecuado para este alcance, no para replicacion o
+particionamiento entre varias instancias.
+
+Las responsabilidades se separan en interfaz HTTP, autenticacion/sesiones,
+servicios de dominio y repositorio JDBC. Esto limita el codigo repetido y permite
+probar las reglas sin iniciar el servidor, aunque agrega clases y conversiones
+que un programa mucho más pequeño no necesitaría.
+
+## Pruebas y control de calidad
+
+Las pruebas cubren entradas validas, rechazos y casos limite:
+
+| Grupo | Ejemplos cubiertos | Riesgo protegido |
+|---|---|---|
+| Proyecto | Progreso sin tareas, 33.33 %, 100 % | Cálculos incorrectos |
+| Finalización | Sin tareas, tareas pendientes, proyecto completado | Cambio de estado inválido |
+| Integración HTTP | Registro y recorrido completo con API | Fallos entre componentes |
+| Aislamiento | Usuario consulta proyecto ajeno | Acceso a datos privados |
+| Observabilidad | `/health` con H2 disponible | Falta de información ante una degradación |
+
+Ante una prueba fallida, GitHub marca el job como fallido y impide avanzar a los
+artefactos obligatorios. Ante un error de salud, el contenedor temporal se
+termina y el paso imprime `docker logs hito-ci` o `docker logs hito-entrega`.
+No se deshabilitan pruebas para ocultar fallos.
+
+## Trabajo con Pull Requests
+
+Los cambios relevantes deben llegar mediante una rama y Pull Request. La plantilla
+[.github/pull_request_template.md](.github/pull_request_template.md) exige explicar
+el problema, cambios, comprobación, resultado esperado y aspectos técnicos.
+
+Todo PR debe incluir una observación técnica de otra persona del equipo y una
+respuesta o ajuste antes de combinarlo. Las ramas locales o cambios directos sin
+revisión no demuestran la colaboración requerida.
+

@@ -12,6 +12,24 @@ class AplicacionIntegracionTest {
     private final ObjectMapper json = new ObjectMapper();
 
     @Test
+    void informaDisponibilidadCuandoLaBaseDeDatosResponde() throws Exception {
+        RepositorioJDBC repositorio = new RepositorioJDBC("jdbc:h2:mem:health;DB_CLOSE_DELAY=-1");
+        var aplicacion = AplicacionWeb.crear(
+                new ServicioProyectos(repositorio),
+                new ServicioAutenticacion(repositorio),
+                new ServicioSesiones());
+
+        JavalinTest.test(aplicacion, (servidor, cliente) -> {
+            var respuesta = cliente.get("/health");
+
+            assertEquals(200, respuesta.code());
+            JsonNode cuerpo = json.readTree(respuesta.body().string());
+            assertEquals("ok", cuerpo.path("estado").asText());
+            assertEquals("disponible", cuerpo.path("baseDatos").asText());
+        });
+    }
+
+    @Test
     void registraUsuarioYCompletaElFlujoDeProyectoConLaApi() throws Exception {
         RepositorioJDBC repositorio = new RepositorioJDBC("jdbc:h2:mem:flujo;DB_CLOSE_DELAY=-1");
         var aplicacion = AplicacionWeb.crear(

@@ -34,6 +34,13 @@ jobs:
       - name: Ejecutar pruebas y construir paquete
         run: mvn --batch-mode --no-transfer-progress verify
 
+      - name: Guardar paquete Maven
+        uses: actions/upload-artifact@v4
+        with:
+          name: hito-workspace-${{ github.sha }}
+          path: target/hito-workspace-*.jar
+          if-no-files-found: error
+
       - name: Publicar resultados JUnit
         if: always()
         uses: dorny/test-reporter@v2
@@ -87,8 +94,42 @@ jobs:
           path: target/surefire-reports/
           if-no-files-found: ignore
 
+      - name: Configurar Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Construir imagen Docker
         uses: docker/build-push-action@v6
         with:
           context: .
           push: false
+          load: true
+          tags: hito-workspace:${{ github.sha }}
+
+      - name: Comprobar contenedor
+        run: |
+          docker run -d --name hito-ci \
+            -p 7071:7070 \
+            -e PORT=7070 \
+            -e 'DB_URL=jdbc:h2:mem:ci;DB_CLOSE_DELAY=-1' \
+            hito-workspace:${{ github.sha }}
+
+          for intento in {1..20}; do
+            if curl --fail --silent http://localhost:7071/health > health.json; then
+              cat health.json
+              exit 0
+            fi
+            sleep 3
+          done
+
+          docker logs hito-ci
+          exit 1
+
+      - name: Exportar imagen Docker
+        run: docker save hito-workspace:${{ github.sha }} -o hito-workspace-${{ github.sha }}.tar
+
+      - name: Guardar imagen Docker
+        uses: actions/upload-artifact@v4
+        with:
+          name: imagen-docker-${{ github.sha }}
+          path: hito-workspace-${{ github.sha }}.tar
+          if-no-files-found: error

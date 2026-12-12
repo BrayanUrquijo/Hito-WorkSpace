@@ -1,0 +1,77 @@
+name: Entrega manual
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Etiqueta identificable de la versión
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package-and-verify:
+    name: Empaquetar y verificar entrega
+    runs-on: ubuntu-latest
+    environment: entrega
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Ejecutar verificaciones
+        run: mvn --batch-mode --no-transfer-progress verify
+
+      - name: Configurar Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Construir imagen Docker
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: |
+            hito-workspace:${{ inputs.version }}
+            hito-workspace:${{ github.sha }}
+
+      - name: Comprobar imagen
+        run: |
+          docker run -d --name hito-entrega \
+            -p 7072:7070 \
+            -e PORT=7070 \
+            -e 'DB_URL=jdbc:h2:mem:entrega;DB_CLOSE_DELAY=-1' \
+            hito-workspace:${{ inputs.version }}
+
+          for intento in {1..20}; do
+            if curl --fail --silent http://localhost:7072/health > health.json; then
+              cat health.json
+              exit 0
+            fi
+            sleep 3
+          done
+
+          docker logs hito-entrega
+          exit 1
+
+      - name: Exportar artefactos
+        run: |
+          docker save hito-workspace:${{ inputs.version }} -o hito-workspace-${{ inputs.version }}-${{ github.sha }}.tar
+
+      - name: Publicar artefactos
+        uses: actions/upload-artifact@v4
+        with:
+          name: entrega-${{ inputs.version }}-${{ github.sha }}
+          path: |
+            target/hito-workspace-*.jar
+            hito-workspace-${{ inputs.version }}-${{ github.sha }}.tar
+          if-no-files-found: error
