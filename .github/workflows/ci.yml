@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  checks: write
 
 jobs:
   build-and-test:
@@ -32,6 +33,51 @@ jobs:
 
       - name: Ejecutar pruebas y construir paquete
         run: mvn --batch-mode --no-transfer-progress verify
+
+      - name: Publicar resultados JUnit
+        if: always()
+        uses: dorny/test-reporter@v2
+        with:
+          name: Pruebas JUnit
+          path: target/surefire-reports/TEST-*.xml
+          reporter: java-junit
+          fail-on-error: false
+
+      - name: Crear resumen de pruebas
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import glob
+          import os
+          import xml.etree.ElementTree as ET
+
+          total = failures = errors = skipped = 0
+          suites = []
+
+          for path in glob.glob("target/surefire-reports/TEST-*.xml"):
+              root = ET.parse(path).getroot()
+              tests = int(root.attrib.get("tests", 0))
+              suite_failures = int(root.attrib.get("failures", 0))
+              suite_errors = int(root.attrib.get("errors", 0))
+              suite_skipped = int(root.attrib.get("skipped", 0))
+              total += tests
+              failures += suite_failures
+              errors += suite_errors
+              skipped += suite_skipped
+              suites.append((root.attrib.get("name", os.path.basename(path)), tests, suite_failures, suite_errors, suite_skipped))
+
+          summary = os.environ["GITHUB_STEP_SUMMARY"]
+          with open(summary, "a", encoding="utf-8") as output:
+              output.write("## Resultados de las pruebas\n\n")
+              output.write("| Clase | Ejecutadas | Fallos | Errores | Omitidas |\n")
+              output.write("|---|---:|---:|---:|---:|\n")
+              for name, tests, suite_failures, suite_errors, suite_skipped in suites:
+                  output.write(f"| {name} | {tests} | {suite_failures} | {suite_errors} | {suite_skipped} |\n")
+              output.write(f"\n**Total:** {total} pruebas, {failures} fallos, {errors} errores, {skipped} omitidas.\n")
+              if not suites:
+                  output.write("\nNo se encontraron informes JUnit en `target/surefire-reports/`.\n")
+          PY
 
       - name: Guardar informes de pruebas
         if: always()
